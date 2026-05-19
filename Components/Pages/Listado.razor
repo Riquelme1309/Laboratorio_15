@@ -1,0 +1,48 @@
+﻿@page "/listado"
+@using Laboratorio_15.Models
+@using Laboratorio_15.Services
+@inject ZooService Zoo
+
+<h3>Animales Registrados</h3>
+
+@if (!Zoo.Animales.Any())
+{
+    <p>No hay animales registrados aún.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Nombre</th>
+                <th>Especie</th>
+                <th>Alimentación</th>
+                <th>Vida Máx.</th>
+                <th>Detalles</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var animal in Zoo.Animales)
+            {
+                <tr>
+                    <td>@animal.TipoAnimal</td>
+                    <td>@animal.NombrePropio</td>
+                    <td>@animal.Especie</td>
+                    <td>@animal.TipoAlimentacion</td>
+                    <td>@animal.TiempoMaximoVida años</td>
+                    <td>
+                        @if (animal is Ave ave)
+                        {
+                            <span>@(ave.Vuela ? "Vuela ✈️" : "No vuela") | Incubación: @ave.PeriodoIncubacion días</span>
+                        }
+                        else if (animal is Serpiente s)
+                        {
+                            <span>@(s.EsVenenosa ? "Venenosa ☠️" : "No venenosa") | @s.LongitudMaxima m</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,128 @@
+﻿@page "/registro"
+@using Laboratorio_15.Models
+@using Laboratorio_15.Services
+@inject ZooService Zoo
+@inject NavigationManager Nav
+
+<h3>Registrar Animal</h3>
+
+<!-- Selector de tipo -->
+<div class="mb-3">
+    <label>Tipo de Animal</label>
+    <select class="form-select" @bind="tipoSeleccionado">
+        <option value="">-- Seleccione --</option>
+        <option value="Ave">Ave</option>
+        <option value="Serpiente">Serpiente</option>
+    </select>
+</div>
+
+@if (tipoSeleccionado != "")
+{
+    <!-- Campos comunes -->
+    <div class="mb-3">
+        <label>Nombre Propio</label>
+        <input class="form-control" @bind="nombrePropio" />
+    </div>
+    <div class="mb-3">
+        <label>Especie</label>
+        <input class="form-control" @bind="especie" />
+    </div>
+    <div class="mb-3">
+        <label>Tipo de Alimentación</label>
+        <input class="form-control" @bind="tipoAlimentacion" />
+    </div>
+    <div class="mb-3">
+        <label>Tiempo Máximo de Vida (años)</label>
+        <input type="number" class="form-control" @bind="tiempoMaximoVida" />
+    </div>
+
+    <!-- Campos de Ave -->
+    @if (tipoSeleccionado == "Ave")
+    {
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" @bind="vuela" id="vuela" />
+            <label class="form-check-label" for="vuela">¿Vuela?</label>
+        </div>
+        <div class="mb-3">
+            <label>Período de Incubación (días)</label>
+            <input type="number" class="form-control" @bind="periodoIncubacion" />
+        </div>
+    }
+
+    <!-- Campos de Serpiente -->
+    @if (tipoSeleccionado == "Serpiente")
+    {
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" @bind="esVenenosa" id="veneno" />
+            <label class="form-check-label" for="veneno">¿Es Venenosa?</label>
+        </div>
+        <div class="mb-3">
+            <label>Longitud Máxima (metros)</label>
+            <input type="number" step="0.1" class="form-control" @bind="longitudMaxima" />
+        </div>
+    }
+
+    <button class="btn btn-primary" @onclick="Guardar">Guardar</button>
+
+    @if (!string.IsNullOrEmpty(mensaje))
+    {
+        <div class="alert alert-success mt-3">@mensaje</div>
+    }
+}
+
+@code {
+    string tipoSeleccionado = "";
+    string nombrePropio = "", especie = "", tipoAlimentacion = "";
+    int tiempoMaximoVida = 0;
+    string mensaje = "";
+
+    // Ave
+    bool vuela = false;
+    int periodoIncubacion = 0;
+
+    // Serpiente
+    bool esVenenosa = false;
+    double longitudMaxima = 0;
+
+    void Guardar()
+    {
+        Animal animal;
+
+        if (tipoSeleccionado == "Ave")
+        {
+            animal = new Ave
+            {
+                NombrePropio = nombrePropio,
+                Especie = especie,
+                TipoAlimentacion = tipoAlimentacion,
+                TiempoMaximoVida = tiempoMaximoVida,
+                Vuela = vuela,
+                PeriodoIncubacion = periodoIncubacion
+            };
+        }
+        else
+        {
+            animal = new Serpiente
+            {
+                NombrePropio = nombrePropio,
+                Especie = especie,
+                TipoAlimentacion = tipoAlimentacion,
+                TiempoMaximoVida = tiempoMaximoVida,
+                EsVenenosa = esVenenosa,
+                LongitudMaxima = longitudMaxima
+            };
+        }
+
+        Zoo.Agregar(animal);
+        mensaje = $"✅ {tipoSeleccionado} registrado correctamente.";
+        LimpiarFormulario();
+    }
+
+    void LimpiarFormulario()
+    {
+        nombrePropio = especie = tipoAlimentacion = "";
+        tiempoMaximoVida = periodoIncubacion = 0;
+        vuela = esVenenosa = false;
+        longitudMaxima = 0;
+    }
+}
